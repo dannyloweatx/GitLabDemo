@@ -1,0 +1,60 @@
+# CSM Interview Demo Pipeline
+# Copy this file to your GitLab project root as .gitlab-ci.yml
+
+stages:
+  - build
+  - test
+  - deploy
+
+# --- BUILD STAGE ---
+build-job:
+  stage: build
+  script:
+    - echo "Building application for $CI_COMMIT_BRANCH..."
+    - echo "Commit SHA $CI_COMMIT_SHORT_SHA"
+    - echo "Build successful" > build-info.txt
+  artifacts:
+    paths:
+      - build-info.txt
+    expire_in: 1 week
+
+# --- TEST STAGE (parallel jobs) ---
+test-job1:
+  stage: test
+  script:
+    - echo "Running unit tests..."
+    - echo "All unit tests passed."
+
+test-job2:
+  stage: test
+  script:
+    - echo "Running integration tests..."
+    - echo "Simulating longer test suite..."
+    - sleep 10
+    - echo "All integration tests passed."
+
+# --- DEPLOY STAGE ---
+deploy-staging:
+  stage: deploy
+  script:
+    - echo "Deploying to staging environment..."
+    - cat build-info.txt
+    - echo "Staging deploy complete."
+  environment:
+    name: staging
+    url: https://staging.example.com
+  when: manual
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+
+deploy-production:
+  stage: deploy
+  script:
+    - echo "Deploying to production..."
+    - echo "Production deploy complete."
+  environment:
+    name: production
+    url: https://example.com
+  when: manual
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
